@@ -1,13 +1,1520 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AegisGate</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisGate — Open-Source Reverse Proxy & Edge Security</title>
+  <meta name="description" content="AegisGate is an open-source reverse proxy for small microservice setups. It does the repetitive perimeter work so each service doesn't have to.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       01. CSS Custom Properties & Reset
+       ========================================================================== */
+    :root {
+      --bg: #0B0E0D;
+      --surface: #111614;
+      --line: #26302B;
+      --text: #E8E4D8;
+      --muted: #9BA59D;
+      --bronze: #D4A24C;
+      --bronze-hover: #E3B25A;
+      --bronze-dim: rgba(212, 162, 76, 0.08);
+      --success: #5FBF8F;
+      --danger: #E5533D;
+      --steel: #4A564E;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    [id] {
+      scroll-margin-top: 80px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       02. Typography & Base Helpers
+       ========================================================================== */
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* Section Headers */
+    .section-block {
+      padding: 112px 0 0;
+    }
+
+    .section-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--bronze);
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      max-width: 760px;
+      color: var(--text);
+    }
+
+    .section-lead {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+      max-width: 640px;
+      margin: 18px 0 48px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      background: var(--bronze);
+      color: #0B0E0D !important;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--bronze);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bronze-hover);
+      border-color: var(--bronze-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--bronze) !important;
+      border: 1px solid var(--bronze);
+      padding: 8px 18px;
+      font-size: 14px;
+    }
+
+    .btn-outline:hover {
+      background: var(--bronze-dim);
+      border-color: var(--bronze-hover);
+      color: var(--bronze-hover) !important;
+    }
+
+    .ghost-link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14.5px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--line);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ghost-link:hover {
+      color: var(--text);
+      border-color: var(--bronze);
+    }
+
+    /* ==========================================================================
+       03. Navigation Bar
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: rgba(11, 14, 13, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      height: 60px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: auto;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text) !important;
+    }
+
+    .brand-icon {
+      flex-shrink: 0;
+      stroke: var(--bronze);
+      transition: transform 0.2s ease;
+    }
+
+    .brand-link:hover .brand-icon {
+      transform: scale(1.05);
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: color 0.15s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       04. Hero Section
+       ========================================================================== */
+    .hero {
+      padding: 72px 0 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--bronze);
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--bronze);
+      display: inline-block;
+    }
+
+    .hero-heading {
+      font-size: 88px;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.005em;
+      max-width: 900px;
+    }
+
+    .hero-heading span {
+      color: var(--bronze);
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.55;
+      max-width: 640px;
+      margin: 28px 0 32px;
+    }
+
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* Fact Strip */
+    .facts-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-top: 56px;
+    }
+
+    .facts-strip > div {
+      padding: 18px 20px;
+      border-left: 1px solid var(--line);
+    }
+
+    .facts-strip > div:first-child {
+      border-left: none;
+      padding-left: 0;
+    }
+
+    .facts-strip b {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .facts-strip span {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       05. Live Traffic Simulation Corridor
+       ========================================================================== */
+    .corridor {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      margin-top: 40px;
+      position: relative;
+      border-radius: 2px;
+    }
+
+    .corridor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .pulse-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--success);
+      animation: pulse-blink 1.4s steps(2) infinite;
+    }
+
+    @keyframes pulse-blink {
+      50% {
+        opacity: 0.25;
+      }
+    }
+
+    .corridor-counter {
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .corridor-counter span {
+      color: var(--text);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1056 / 280;
+      background: var(--surface);
+    }
+
+    .live-log {
+      border-top: 1px solid var(--line);
+      padding: 12px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.9;
+      height: 134px;
+      overflow: hidden;
+      color: var(--muted);
+      background: #0d1210;
+    }
+
+    .log-line {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      gap: 12px;
+    }
+
+    .log-time {
+      color: var(--steel);
+    }
+
+    .log-code {
+      font-weight: 500;
+      width: 32px;
+    }
+
+    .log-code.code-ok {
+      color: var(--success);
+    }
+
+    .log-code.code-no {
+      color: var(--danger);
+    }
+
+    .log-ip {
+      color: var(--text);
+      width: 130px;
+    }
+
+    .log-msg {
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       06. Section 01: Two Ways to Use AegisGate
+       ========================================================================== */
+    .two-paths {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 2px;
+    }
+
+    .path-panel {
+      padding: 36px;
+      background: var(--surface);
+    }
+
+    .path-panel + .path-panel {
+      border-left: 1px solid var(--line);
+    }
+
+    .path-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--bronze);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .path-panel h3 {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .path-panel > p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .step-item i {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--bronze);
+      font-style: normal;
+      width: 28px;
+      flex-shrink: 0;
+    }
+
+    .step-item .mono-code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--bronze);
+      font-size: 13px;
+    }
+
+    .callout-box {
+      margin: 20px 0 28px;
+      padding: 12px 14px;
+      border-left: 2px solid var(--bronze);
+      background: rgba(212, 162, 76, 0.07);
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       07. Section 02: Checkpoint Sequence Ledger
+       ========================================================================== */
+    .ledger-list {
+      border-top: 1px solid var(--line);
+    }
+
+    .checkpoint-row {
+      display: grid;
+      grid-template-columns: 56px 250px 1fr 96px;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+      opacity: 0.35;
+      transform: translateX(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .checkpoint-row.in-view {
+      opacity: 1;
+      transform: none;
+    }
+
+    .checkpoint-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--bronze);
+    }
+
+    .checkpoint-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .checkpoint-desc {
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .code-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      padding: 3px 0;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 2px;
+    }
+
+    .code-badge.badge-hit {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .code-badge.badge-pass {
+      border-color: var(--line);
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       08. Section 03: Failure Behavior Matrix Table
+       ========================================================================== */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 2px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .matrix-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--bronze);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .matrix-table td {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .matrix-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .matrix-table td:first-child {
+      color: var(--text);
+      font-weight: 600;
+      width: 260px;
+    }
+
+    .posture-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border: 1px solid var(--pill-color, var(--line));
+      color: var(--pill-color, var(--muted));
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       09. Section 04: Audit Trail & Interactive Terminal
+       ========================================================================== */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .readout-card {
+      display: grid;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin: 28px 0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .readout-card > div {
+      background: var(--surface);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .readout-card b {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .readout-card b.danger-val {
+      color: var(--danger);
+    }
+
+    .terminal-box {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--steel);
+      display: inline-block;
+    }
+
+    .terminal-box pre {
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #CFCABB;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .syntax-kw {
+      color: var(--bronze);
+    }
+
+    .syntax-str {
+      color: var(--success);
+    }
+
+    .syntax-cm {
+      color: #6F7A72;
+    }
+
+    /* ==========================================================================
+       10. Section 05: Boundaries / What It Is Not
+       ========================================================================== */
+    .boundaries-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 48px;
+      margin-top: 40px;
+    }
+
+    .boundary-item {
+      padding: 16px 0 16px 28px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      position: relative;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .boundary-item::before {
+      content: "✕";
+      position: absolute;
+      left: 0;
+      top: 18px;
+      color: var(--danger);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       11. Footer
+       ========================================================================== */
+    .site-footer {
+      margin-top: 112px;
+      border-top: 1px solid var(--line);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .footer-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--bronze);
+    }
+
+    .footer-sep {
+      color: var(--line);
+    }
+
+    /* ==========================================================================
+       12. Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .container {
+        padding: 0 20px;
+      }
+
+      .nav-menu {
+        display: none;
+      }
+
+      .hero-heading {
+        font-size: 52px;
+        line-height: 1;
+      }
+
+      .facts-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .facts-strip > div:nth-child(2) {
+        border-left: 1px solid var(--line);
+      }
+
+      .facts-strip > div:nth-child(3) {
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+      }
+
+      .facts-strip > div:nth-child(4) {
+        border-top: 1px solid var(--line);
+      }
+
+      .two-paths {
+        grid-template-columns: 1fr;
+      }
+
+      .path-panel + .path-panel {
+        border-left: none;
+        border-top: 1px solid var(--line);
+      }
+
+      .audit-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .boundaries-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .checkpoint-row {
+        grid-template-columns: 40px 1fr 72px;
+      }
+
+      .checkpoint-desc {
+        grid-column: 2 / -1;
+      }
+
+      .matrix-table {
+        min-width: 600px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       Navigation Bar
+       ======================================================================== -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand-link" href="#" aria-label="AegisGate Home">
+        <!-- Actual AegisGate Logo SVG -->
+        <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4A24C" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" />
+          <path d="M8 2v7M8 15v7M16 2v3M16 11v11" />
+        </svg>
+        <span>AegisGate</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#path">Request path</a></li>
+        <li><a href="#fail">Failure behavior</a></li>
+        <li><a href="#run">Get started</a></li>
+        <li><a href="#limits">Limits</a></li>
+      </ul>
+
+      <a class="btn btn-outline" href="https://aegis-gate.vercel.app/#/dashboard" target="_blank" rel="noopener noreferrer">
+        Open demo dashboard
+      </a>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       Hero Section
+       ======================================================================== -->
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Open-source reverse proxy / edge security</div>
+      <h1 class="hero-heading">Nothing reaches your API <span>unchecked.</span></h1>
+      <p class="hero-sub">
+        AegisGate is an open-source reverse proxy for small microservice setups. It does the repetitive perimeter work
+        (rate limits, API-key and JWT checks, request filtering, caching and upstream failure isolation) so each service doesn't have to.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn" href="#run">Choose how to start</a>
+        <a class="ghost-link" href="https://aegis-gate.vercel.app/#/dashboard" target="_blank" rel="noopener noreferrer">Open demo dashboard</a>
+        <a class="ghost-link" href="https://github.com/RohitSirvi898/AegisGate" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      </div>
+
+      <!-- Perimeter Metric Facts Strip -->
+      <div class="facts-strip">
+        <div>
+          <b>9</b>
+          <span>ordered checks</span>
+        </div>
+        <div>
+          <b>100 KB</b>
+          <span>request body cap</span>
+        </div>
+        <div>
+          <b>5 s</b>
+          <span>upstream timeout</span>
+        </div>
+        <div>
+          <b>10 min</b>
+          <span>IP jail duration</span>
+        </div>
+      </div>
+
+      <!-- Live Traffic Corridor & Simulation Canvas -->
+      <div class="corridor">
+        <div class="corridor-header">
+          <div class="live-indicator">
+            <span class="pulse-dot"></span>
+            <span>Live traffic at the perimeter (simulated)</span>
+          </div>
+          <div class="corridor-counter">
+            passed <span id="passedCount">0</span> / denied <span id="deniedCount">0</span>
+          </div>
+        </div>
+
+        <canvas id="simCanvas" width="2112" height="560"></canvas>
+
+        <div class="live-log" id="auditLog" aria-live="polite"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Section 01: Get Started / Deployment Paths
+       ======================================================================== -->
+  <section id="run" class="section-block">
+    <div class="container">
+      <div class="section-eyebrow">§ 01 / Get started</div>
+      <h2 class="section-title">Two ways to use AegisGate</h2>
+      <p class="section-lead">
+        Manage everything from the dashboard, or run the gateway yourself on your own machine.
+        Both put the same nine checks in front of your API.
+      </p>
+
+      <div class="two-paths">
+        <!-- Path A: Dashboard -->
+        <div class="path-panel">
+          <div class="path-tag">PATH A / DASHBOARD</div>
+          <h3>Use the dashboard</h3>
+          <p>Provision a project from the console, point your client at the gateway and watch the decisions it makes.</p>
+
+          <div class="step-item">
+            <i>01</i>
+            <span>Sign in or create an account.</span>
+          </div>
+          <div class="step-item">
+            <i>02</i>
+            <span>Provision a tenant: enter a project name to generate its project ID and API key.</span>
+          </div>
+          <div class="step-item">
+            <i>03</i>
+            <span>In Project settings, set your upstream URL. Optionally turn on observation mode (dry run) and add Slack or Discord alerts.</span>
+          </div>
+          <div class="step-item" style="border-bottom: 1px solid var(--line);">
+            <i>04</i>
+            <span>Send requests with your <span class="mono-code">x-aegis-api-key</span> header and follow them in the Analytics console.</span>
+          </div>
+
+          <div class="callout-box">
+            The API key is shown once. It cannot be recovered or viewed again.
+          </div>
+
+          <a class="btn" href="https://aegis-gate.vercel.app/#/dashboard" target="_blank" rel="noopener noreferrer">
+            Open demo dashboard
+          </a>
+        </div>
+
+        <!-- Path B: Self-Host -->
+        <div class="path-panel">
+          <div class="path-tag">PATH B / SELF-HOST</div>
+          <h3>Run it on your machine</h3>
+          <p>Deploy the gateway with Docker Compose next to your own backend. You hold the keys and the configuration.</p>
+
+          <div class="step-item">
+            <i>01</i>
+            <span>Clone the repository.</span>
+          </div>
+          <div class="step-item">
+            <i>02</i>
+            <span>Set UPSTREAM_TARGET_URL and your secrets in docker-compose.yml.</span>
+          </div>
+          <div class="step-item">
+            <i>03</i>
+            <span>Start the stack: <span class="mono-code">docker compose up -d --build</span></span>
+          </div>
+          <div class="step-item" style="border-bottom: 1px solid var(--line);">
+            <i>04</i>
+            <span>Send requests to port <span class="mono-code">8080</span> with your <span class="mono-code">x-aegis-api-key</span> header.</span>
+          </div>
+
+          <div class="callout-box">
+            Needs Redis, RabbitMQ and MongoDB (Atlas or your own). The admin console listens on 127.0.0.1:9090 by default and is not published. Running a backend on localhost or a private network? The operator enables ALLOW_PRIVATE_UPSTREAMS in the deployment config. TLS is not terminated here, so put Caddy, a load balancer or Cloudflare in front outside local use.
+          </div>
+
+          <a class="btn btn-outline" href="https://github.com/RohitSirvi898/AegisGate" target="_blank" rel="noopener noreferrer">
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section 02: Checkpoint Sequence Ledger
+       ======================================================================== -->
+  <section id="path" class="section-block">
+    <div class="container">
+      <div class="section-eyebrow">§ 02 / Checkpoint sequence</div>
+      <h2 class="section-title">Nine checks. Same order. Every time.</h2>
+      <p class="section-lead">
+        Every request passes the same ordered checks. The first one that fails ends it, so rejected traffic never touches your backend.
+      </p>
+
+      <div class="ledger-list" id="checkpointList"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section 03: Failure Behavior Matrix
+       ======================================================================== -->
+  <section id="fail" class="section-block">
+    <div class="container">
+      <div class="section-eyebrow">§ 03 / Failure behavior</div>
+      <h2 class="section-title">What happens when something fails</h2>
+      <p class="section-lead">
+        Protection layers fail open to keep legitimate traffic flowing. Identity checks fail closed.
+      </p>
+
+      <div class="table-container">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>If it fails</th>
+              <th>Behavior</th>
+              <th>Posture</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Redis (rate limit, jail, cache)</td>
+              <td>Requests keep flowing</td>
+              <td>Fails open. Protection is reduced until Redis returns.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--bronze);">Fails open</span></td>
+            </tr>
+            <tr>
+              <td>API key and token checks</td>
+              <td>Request rejected</td>
+              <td>Fails closed. Nothing unauthenticated passes.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--success);">Fails closed</span></td>
+            </tr>
+            <tr>
+              <td>Your backend</td>
+              <td>Circuit opens after 5 consecutive failures</td>
+              <td>Fast 503 for 30 seconds, then one probe request.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--danger);">Isolated</span></td>
+            </tr>
+            <tr>
+              <td>RabbitMQ</td>
+              <td>Gateway keeps proxying</td>
+              <td>Events wait in a 1,000-event memory buffer; the oldest are dropped beyond that.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--muted);">Buffers</span></td>
+            </tr>
+            <tr>
+              <td>MongoDB</td>
+              <td>Audit worker backs off</td>
+              <td>Events wait in the queue until it recovers.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--muted);">Backs off</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section 04: Audit Trail & Request Console
+       ======================================================================== -->
+  <section class="section-block">
+    <div class="container">
+      <div class="audit-grid">
+        <div>
+          <div class="section-eyebrow">§ 04 / Audit trail</div>
+          <h2 class="section-title">See what was blocked</h2>
+          <p class="section-lead" style="margin-bottom: 0;">
+            A console for jailed IPs, circuit breaker state, the live threat stream, per-project settings and the dead-letter queue.
+          </p>
+
+          <div class="readout-card">
+            <div>
+              <span>Jailed IPs</span>
+              <b>6</b>
+            </div>
+            <div>
+              <span>Open circuit breakers</span>
+              <b class="danger-val">1</b>
+            </div>
+            <div>
+              <span>Critical threats</span>
+              <b class="danger-val">42</b>
+            </div>
+          </div>
+
+          <p style="margin-top: 28px;">
+            <a class="btn" href="https://aegis-gate.vercel.app/#/dashboard" target="_blank" rel="noopener noreferrer">
+              Open demo dashboard
+            </a>
+          </p>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <span class="terminal-dot"></span>
+            <span>send a request</span>
+          </div>
+          <pre><code><span class="syntax-cm">// Point your client at the gateway and add one header.
+// The backend stays unchanged.</span>
+<span class="syntax-kw">fetch</span>(<span class="syntax-str">'http://localhost:8080/api/v1/orders'</span>, {
+  method: <span class="syntax-str">'POST'</span>,
+  headers: {
+    <span class="syntax-str">'Content-Type'</span>: <span class="syntax-str">'application/json'</span>,
+    <span class="syntax-str">'x-aegis-api-key'</span>: <span class="syntax-str">'ag_live_REPLACE_ME'</span>
+  },
+  body: JSON.stringify({ item: <span class="syntax-str">'Widget'</span>, qty: 2 })
+})</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section 05: Boundaries
+       ======================================================================== -->
+  <section id="limits" class="section-block">
+    <div class="container">
+      <div class="section-eyebrow">§ 05 / Boundaries</div>
+      <h2 class="section-title">What it is not</h2>
+
+      <div class="boundaries-grid">
+        <div class="boundary-item">Not a WAF. The tripwire is a coarse filter; keep using parameterized queries.</div>
+        <div class="boundary-item">Not a replacement for Nginx, Traefik, Kong or Cloudflare.</div>
+        <div class="boundary-item">Circuit breaker state is kept per gateway instance.</div>
+        <div class="boundary-item">Rate limits use fixed windows, so short bursts can pass at window edges.</div>
+        <div class="boundary-item">TLS is not terminated here. Put Caddy, a load balancer or Cloudflare in front.</div>
+        <div class="boundary-item">One instance each of Redis, RabbitMQ and MongoDB; no high availability.</div>
+        <div class="boundary-item">No published benchmarks yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        Built by <a href="https://github.com/RohitSirvi898" target="_blank" rel="noopener noreferrer" style="color: var(--text); border-bottom: 1px solid var(--line);">Rohit Sirvi</a>
+      </div>
+      <div class="footer-links">
+        <span class="footer-brand">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4A24C" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" />
+            <path d="M8 2v7M8 15v7M16 2v3M16 11v11" />
+          </svg>
+          AegisGate
+        </span>
+        <span class="footer-sep">·</span>
+        <a href="https://github.com/RohitSirvi898/AegisGate" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="footer-sep">·</span>
+        <a href="https://aegis-gate.vercel.app/#/dashboard" target="_blank" rel="noopener noreferrer">Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Interactive Scripts (Checkpoints Ledger & Canvas Simulation)
+       ======================================================================== -->
+  <script>
+    (function () {
+      // 1. Checkpoint Definitions
+      const CHECKPOINTS = [
+        ['Body size', 'Requests over 100 KB are rejected with 413.', '413', 'Body'],
+        ['Client IP', 'Taken from the socket. X-Forwarded-For is trusted only from configured proxies.', '', 'Client IP'],
+        ['IP jail', 'Banned IPs get 403 immediately.', '403', 'IP jail'],
+        ['Authentication', 'API key, plus optional JWT. Failures return 401.', '401', 'Auth'],
+        ['Rate limit', 'A Redis Lua script. Over the limit returns 429.', '429', 'Rate limit'],
+        ['Tripwire', 'SQL injection, XSS and path traversal patterns return 403.', '403', 'Tripwire'],
+        ['Cache', 'Whitelisted public GET routes only, and never when Authorization or Cookie is present.', 'HIT', 'Cache'],
+        ['Circuit breaker and bulkhead', 'Fast 503 when an upstream is failing or already has 100 requests in flight.', '503', 'Breaker'],
+        ['Proxy', 'Forwarded to your backend. A response slower than 5 seconds returns 504.', '504', 'Proxy']
+      ];
+
+      // 2. Render Checkpoints Ledger
+      const listContainer = document.getElementById('checkpointList');
+      if (listContainer) {
+        listContainer.innerHTML = CHECKPOINTS.map((item, index) => {
+          const numStr = String(index + 1).padStart(2, '0');
+          let badgeHtml = '<span class="code-badge badge-pass">pass</span>';
+          if (item[2] === 'HIT') {
+            badgeHtml = '<span class="code-badge badge-hit">HIT</span>';
+          } else if (item[2]) {
+            badgeHtml = `<span class="code-badge">${item[2]}</span>`;
+          }
+
+          return `
+            <div class="checkpoint-row">
+              <span class="checkpoint-num">${numStr}</span>
+              <h3 class="checkpoint-name">${item[0]}</h3>
+              <p class="checkpoint-desc">${item[1]}</p>
+              ${badgeHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Scroll Reveal with IntersectionObserver
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+          }
+        });
+      }, { threshold: 0.35 });
+
+      document.querySelectorAll('.checkpoint-row').forEach((row) => observer.observe(row));
+
+      // 4. Perimeter Traffic Simulator Canvas
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      const logContainer = document.getElementById('auditLog');
+      const passedCounter = document.getElementById('passedCount');
+      const deniedCounter = document.getElementById('deniedCount');
+
+      let passedCount = 0;
+      let deniedCount = 0;
+      let recentLogs = [];
+
+      const CANVAS_WIDTH = 1056;
+      const CANVAS_HEIGHT = 280;
+      const SCALE_FACTOR = 2;
+      const LANES = [88, 140, 192];
+
+      const getGateX = (gateIndex) => 170 + gateIndex * (CANVAS_WIDTH - 340) / 8;
+
+      const DENIAL_TYPES = [
+        { gateIndex: 0, code: '413', reason: 'payload_too_large' },
+        { gateIndex: 2, code: '403', reason: 'ip_jailed' },
+        { gateIndex: 3, code: '401', reason: 'invalid_or_missing_credentials' },
+        { gateIndex: 4, code: '429', reason: 'rate_limited' },
+        { gateIndex: 5, code: '403', reason: 'request_blocked' },
+        { gateIndex: 7, code: '503', reason: 'upstream_unavailable' },
+        { gateIndex: 8, code: '504', reason: 'upstream_timeout' }
+      ];
+
+      const SAMPLE_SUBNETS = ['203.0.113.', '198.51.100.', '192.0.2.'];
+      const generateRandomIp = () => {
+        const subnet = SAMPLE_SUBNETS[Math.floor(Math.random() * SAMPLE_SUBNETS.length)];
+        const host = Math.floor(Math.random() * 240 + 10);
+        return subnet + host;
+      };
+
+      function recordLog(statusCode, message, isSuccess) {
+        const now = new Date();
+        const timeStr = [now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds()]
+          .map((v) => String(v).padStart(2, '0'))
+          .join(':');
+
+        const ip = generateRandomIp();
+        const codeClass = isSuccess ? 'code-ok' : 'code-no';
+
+        recentLogs.unshift({
+          time: timeStr,
+          code: statusCode,
+          codeClass: codeClass,
+          ip: ip,
+          message: message
+        });
+
+        if (recentLogs.length > 5) {
+          recentLogs.pop();
+        }
+
+        if (logContainer) {
+          logContainer.innerHTML = recentLogs.map((log) => `
+            <div class="log-line">
+              <span class="log-time">${log.time}</span>
+              <b class="log-code ${log.codeClass}">${log.code}</b>
+              <span class="log-ip">${log.ip}</span>
+              <span class="log-msg">${log.message}</span>
+            </div>
+          `).join('');
+        }
+
+        if (passedCounter && deniedCounter) {
+          passedCounter.textContent = passedCount;
+          deniedCounter.textContent = deniedCount;
+        }
+      }
+
+      // Particle Simulation State
+      const packets = [];
+      let lastSpawnTime = 0;
+      let lastFrameTime = performance.now();
+
+      function spawnPacket() {
+        const randomRoll = Math.random();
+        const laneY = LANES[Math.floor(Math.random() * LANES.length)];
+
+        const packet = {
+          x: 30,
+          y: laneY,
+          state: 'running',
+          timer: 0
+        };
+
+        if (randomRoll < 0.52) {
+          packet.outcome = 'pass';
+        } else if (randomRoll < 0.64) {
+          packet.outcome = 'hit';
+          packet.targetGate = 6;
+        } else {
+          const denial = DENIAL_TYPES[Math.floor(Math.random() * DENIAL_TYPES.length)];
+          packet.outcome = 'denied';
+          packet.targetGate = denial.gateIndex;
+          packet.statusCode = denial.code;
+          packet.reason = denial.reason;
+        }
+
+        packets.push(packet);
+      }
+
+      function drawStaticCorridor() {
+        // Left Untrusted Area
+        ctx.fillStyle = 'rgba(229, 83, 61, 0.05)';
+        ctx.fillRect(0, 0, 110, CANVAS_HEIGHT);
+
+        ctx.strokeStyle = 'rgba(229, 83, 61, 0.18)';
+        ctx.lineWidth = 1;
+        for (let i = -CANVAS_HEIGHT; i < 110; i += 10) {
+          ctx.beginPath();
+          ctx.moveTo(i, CANVAS_HEIGHT);
+          ctx.lineTo(i + CANVAS_HEIGHT, 0);
+          ctx.stroke();
+        }
+
+        // Right Backend Area
+        ctx.fillStyle = 'rgba(95, 191, 143, 0.06)';
+        ctx.fillRect(CANVAS_WIDTH - 110, 0, 110, CANVAS_HEIGHT);
+
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#9BA59D';
+        ctx.textAlign = 'left';
+        ctx.fillText('UNTRUSTED', 12, 20);
+        ctx.textAlign = 'right';
+        ctx.fillText('YOUR BACKEND', CANVAS_WIDTH - 12, 20);
+        ctx.textAlign = 'center';
+
+        // Traffic Lanes (Dashed Lines)
+        ctx.setLineDash([2, 5]);
+        ctx.strokeStyle = '#26302B';
+        LANES.forEach((y) => {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(CANVAS_WIDTH, y);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // 9 Checkpoint Gate Posts
+        for (let i = 0; i < 9; i++) {
+          const gx = getGateX(i);
+          ctx.fillStyle = '#4A564E';
+
+          const segments = [
+            [40, LANES[0] - 14],
+            [LANES[0] + 14, LANES[1] - 14],
+            [LANES[1] + 14, LANES[2] - 14],
+            [LANES[2] + 14, 240]
+          ];
+
+          segments.forEach(([top, bottom]) => {
+            ctx.fillRect(gx - 2, top, 4, bottom - top);
+          });
+
+          // Gate Number & Label
+          ctx.fillStyle = '#D4A24C';
+          ctx.fillText('0' + (i + 1), gx, 32);
+          ctx.fillStyle = '#9BA59D';
+          ctx.fillText(CHECKPOINTS[i][3], gx, 258);
+        }
+      }
+
+      function renderFrame(timestamp) {
+        const delta = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = timestamp;
+
+        if (timestamp - lastSpawnTime > 620) {
+          lastSpawnTime = timestamp;
+          spawnPacket();
+        }
+
+        ctx.setTransform(SCALE_FACTOR, 0, 0, SCALE_FACTOR, 0, 0);
+        ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        drawStaticCorridor();
+
+        // Update and Render Packets
+        for (let i = packets.length - 1; i >= 0; i--) {
+          const p = packets[i];
+
+          if (p.state === 'running') {
+            p.x += 150 * delta;
+            const stopX = (p.outcome === 'denied' || p.outcome === 'hit')
+              ? getGateX(p.targetGate) - 14
+              : CANVAS_WIDTH - 50;
+
+            if (p.x >= stopX) {
+              p.x = stopX;
+              if (p.outcome === 'pass') {
+                p.state = 'completed';
+                p.timer = 0;
+                passedCount++;
+                recordLog('200', 'forwarded', true);
+              } else if (p.outcome === 'hit') {
+                p.state = 'rebounding';
+                passedCount++;
+                recordLog('200', 'cache_hit', true);
+              } else {
+                p.state = 'denied';
+                deniedCount++;
+                recordLog(p.statusCode, p.reason, false);
+              }
+            }
+          } else if (p.state === 'rebounding') {
+            p.x -= 260 * delta;
+            if (p.x < 120) {
+              packets.splice(i, 1);
+              continue;
+            }
+          } else {
+            p.timer += delta;
+            if (p.timer > 1) {
+              packets.splice(i, 1);
+              continue;
+            }
+          }
+
+          // Determine Packet Color & Alpha
+          const packetColor = (p.state === 'denied')
+            ? '#E5533D'
+            : (p.outcome === 'hit' || p.x > CANVAS_WIDTH - 120)
+              ? '#5FBF8F'
+              : '#E8E4D8';
+
+          const alpha = (p.state === 'denied' || p.state === 'completed')
+            ? Math.max(0, 1 - p.timer)
+            : 1;
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = packetColor;
+          ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
+
+          if (p.state === 'denied') {
+            // Expanding Shockwave Box
+            ctx.strokeStyle = '#E5533D';
+            ctx.lineWidth = 1.5;
+            const ringSize = 6 + p.timer * 22;
+            ctx.strokeRect(p.x - ringSize, p.y - ringSize, 2 * ringSize, 2 * ringSize);
+
+            // Floating Status Code
+            ctx.font = '500 12px "JetBrains Mono", monospace';
+            ctx.fillText(p.statusCode, p.x - 8, p.y - 16 - p.timer * 10);
+          } else {
+            // Subtle Motion Trail
+            ctx.fillStyle = packetColor;
+            ctx.globalAlpha = alpha * 0.3;
+            ctx.fillRect(p.x - 18, p.y - 1.5, 14, 3);
+          }
+
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
 </html>

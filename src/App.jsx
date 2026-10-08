@@ -196,8 +196,11 @@ export default function AegisGateLanding() {
       <header className="sticky top-0 z-50 border-b border-slate-800/80 bg-zinc-950/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-purple-600">
-              <Shield className="h-4.5 w-4.5 text-white" strokeWidth={2.25} />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 border border-amber-500/30">
+              <svg className="h-5 w-5 stroke-amber-400" viewBox="0 0 24 24" fill="none" strokeWidth="2">
+                <rect x="2" y="2" width="20" height="20" />
+                <path d="M8 2v7M8 15v7M16 2v3M16 11v11" />
+              </svg>
             </div>
             <span className="font-display text-lg font-semibold text-white">
               AegisGate
@@ -720,7 +723,10 @@ export default function AegisGateLanding() {
       <footer className="border-t border-slate-800/80 py-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-cyan-500" />
+            <svg className="h-4 w-4 stroke-amber-400" viewBox="0 0 24 24" fill="none" strokeWidth="2">
+              <rect x="2" y="2" width="20" height="20" />
+              <path d="M8 2v7M8 15v7M16 2v3M16 11v11" />
+            </svg>
             <span className="font-display text-sm font-semibold text-slate-300">
               AegisGate
             </span>
