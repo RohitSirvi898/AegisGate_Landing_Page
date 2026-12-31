@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AegisGate — Open-Source Reverse Proxy & Edge Security</title>
-  <meta name="description" content="AegisGate is an open-source reverse proxy for small microservice setups. It does the repetitive perimeter work so each service doesn't have to.">
+  <title>AegisGate — Multi-Tenant API Security Gateway &amp; Reverse Proxy</title>
+  <meta name="description" content="A multi-tenant API security gateway and reverse proxy for microservices, providing centralized authentication, rate limiting, request filtering, SSRF protection, response caching, upstream failure isolation and asynchronous security telemetry.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
   <!-- Google Fonts -->
@@ -52,7 +52,6 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      overflow-x: hidden;
       min-height: 100vh;
     }
 
@@ -63,6 +62,83 @@
     a {
       color: inherit;
       text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--bronze);
+      outline-offset: 2px;
+    }
+
+    .facts-note {
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .canvas-fallback {
+      padding: 28px 20px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .log-detail {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .illustrative-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .boundary-link {
+      color: var(--bronze);
+      border-bottom: 1px solid rgba(212, 162, 76, 0.35);
+    }
+
+    .boundary-link:hover {
+      border-color: var(--bronze);
+    }
+
+    .step-code-inline {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: #0d1210;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--bronze);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .pulse-dot {
+        animation: none;
+      }
+
+      .checkpoint-row {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
     }
 
     /* ==========================================================================
@@ -380,6 +456,11 @@
       background: var(--surface);
     }
 
+    canvas[hidden],
+    .canvas-fallback[hidden] {
+      display: none !important;
+    }
+
     .live-log {
       border-top: 1px solid var(--line);
       padding: 12px 18px;
@@ -387,7 +468,8 @@
       font-size: 12.5px;
       line-height: 1.9;
       height: 134px;
-      overflow: hidden;
+      overflow-y: hidden;
+      overflow-x: auto;
       color: var(--muted);
       background: #0d1210;
     }
@@ -439,6 +521,7 @@
     .path-panel {
       padding: 36px;
       background: var(--surface);
+      min-width: 0;
     }
 
     .path-panel + .path-panel {
@@ -477,6 +560,11 @@
       color: var(--text);
       font-size: 14.5px;
       line-height: 1.5;
+    }
+
+    .step-item > span {
+      min-width: 0;
+      flex: 1;
     }
 
     .step-item i {
@@ -849,15 +937,134 @@
       }
 
       .checkpoint-row {
-        grid-template-columns: 40px 1fr 72px;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        grid-template-areas:
+          "num name badge"
+          ". desc desc";
+        gap: 8px 12px;
+        align-items: start;
+      }
+
+      .checkpoint-num {
+        grid-area: num;
+        padding-top: 3px;
+      }
+
+      .checkpoint-name {
+        grid-area: name;
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+
+      .code-badge {
+        grid-area: badge;
+        padding: 3px 8px;
+        white-space: nowrap;
       }
 
       .checkpoint-desc {
-        grid-column: 2 / -1;
+        grid-area: desc;
+        min-width: 0;
+        overflow-wrap: break-word;
       }
 
       .matrix-table {
         min-width: 600px;
+      }
+
+      .corridor-header {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .log-ip {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .path-panel {
+        padding: 24px 20px;
+      }
+
+      .audit-grid > * {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav-inner {
+        gap: 12px;
+      }
+
+      .brand-link {
+        font-size: 18px;
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .brand-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .navbar .btn-outline {
+        padding: 6px 10px;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+
+      .hero-heading {
+        font-size: 40px;
+      }
+
+      .section-title {
+        font-size: 36px;
+      }
+
+      .facts-strip > div {
+        padding: 14px 12px;
+      }
+
+      .facts-strip > div:nth-child(2n+1) {
+        padding-left: 0;
+      }
+
+      .facts-strip b {
+        font-size: 24px;
+      }
+
+      .facts-strip span {
+        font-size: 11px;
+        overflow-wrap: break-word;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .brand-link {
+        font-size: 16px;
+        letter-spacing: 0.04em;
+      }
+
+      .navbar .btn-outline {
+        padding: 5px 8px;
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+
+      .hero-heading {
+        font-size: 36px;
+      }
+
+      .section-title {
+        font-size: 32px;
+      }
+
+      .checkpoint-name {
+        font-size: 20px;
       }
     }
   </style>
@@ -896,11 +1103,11 @@
        ======================================================================== -->
   <header class="hero">
     <div class="container">
-      <div class="eyebrow">Open-source reverse proxy / edge security</div>
-      <h1 class="hero-heading">Nothing reaches your API <span>unchecked.</span></h1>
+      <div class="eyebrow">Multi-tenant API security gateway / reverse proxy</div>
+      <h1 class="hero-heading">Built to guard your API <span>perimeter.</span></h1>
       <p class="hero-sub">
-        AegisGate is an open-source reverse proxy for small microservice setups. It does the repetitive perimeter work
-        (rate limits, API-key and JWT checks, request filtering, caching and upstream failure isolation) so each service doesn't have to.
+        A multi-tenant API security gateway and reverse proxy for microservices, providing centralized authentication,
+        rate limiting, request filtering, SSRF protection, response caching, upstream failure isolation and asynchronous security telemetry.
       </p>
 
       <div class="hero-cta">
@@ -913,37 +1120,39 @@
       <div class="facts-strip">
         <div>
           <b>9</b>
-          <span>ordered checks</span>
+          <span>data-plane protection stages</span>
         </div>
         <div>
-          <b>100 KB</b>
-          <span>request body cap</span>
+          <b>100 KiB</b>
+          <span>request body cap (102,400 bytes)</span>
         </div>
         <div>
           <b>5 s</b>
-          <span>upstream timeout</span>
+          <span>default upstream deadline*</span>
         </div>
         <div>
           <b>10 min</b>
-          <span>IP jail duration</span>
+          <span>default IP jail duration*</span>
         </div>
       </div>
+      <p class="facts-note">*Configurable deployment defaults, not fixed limits. Stages are conceptual groupings of data-plane middleware and do not all run on every gateway endpoint.</p>
 
       <!-- Live Traffic Corridor & Simulation Canvas -->
       <div class="corridor">
         <div class="corridor-header">
           <div class="live-indicator">
-            <span class="pulse-dot"></span>
-            <span>Live traffic at the perimeter (simulated)</span>
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Simulated data-plane traffic (synthetic outcomes, not live metrics)</span>
           </div>
           <div class="corridor-counter">
-            passed <span id="passedCount">0</span> / denied <span id="deniedCount">0</span>
+            simulated: passed <span id="passedCount">0</span> / denied <span id="deniedCount">0</span>
           </div>
         </div>
 
-        <canvas id="simCanvas" width="2112" height="560"></canvas>
+        <canvas id="simCanvas" width="2112" height="560" role="img" aria-label="Simulated nine-stage AegisGate data-plane traffic corridor illustrating packets forwarded to the upstream backend, returned from cache, or rejected at each protection stage."></canvas>
+        <div id="canvasFallback" class="canvas-fallback" hidden>Canvas simulation unavailable in this browser. Refer to the nine-stage pipeline ledger below.</div>
 
-        <div class="live-log" id="auditLog" aria-live="polite"></div>
+        <div class="live-log" id="auditLog" aria-label="Simulated request event log (decorative)"></div>
       </div>
     </div>
   </header>
@@ -956,8 +1165,8 @@
       <div class="section-eyebrow">§ 01 / Get started</div>
       <h2 class="section-title">Two ways to use AegisGate</h2>
       <p class="section-lead">
-        Manage everything from the dashboard, or run the gateway yourself on your own machine.
-        Both put the same nine checks in front of your API.
+        Manage projects from the dashboard, or run the stack yourself with Docker Compose.
+        Both apply the same data-plane protection stages in front of your upstream APIs.
       </p>
 
       <div class="two-paths">
@@ -965,27 +1174,27 @@
         <div class="path-panel">
           <div class="path-tag">PATH A / DASHBOARD</div>
           <h3>Use the dashboard</h3>
-          <p>Provision a project from the console, point your client at the gateway and watch the decisions it makes.</p>
+          <p>Provision a multi-tenant project from the console, save its API key securely and inspect project telemetry.</p>
 
           <div class="step-item">
             <i>01</i>
-            <span>Sign in or create an account.</span>
+            <span>Create an account or sign in.</span>
           </div>
           <div class="step-item">
             <i>02</i>
-            <span>Provision a tenant: enter a project name to generate its project ID and API key.</span>
+            <span>Create a project and securely save the generated API key.</span>
           </div>
           <div class="step-item">
             <i>03</i>
-            <span>In Project settings, set your upstream URL. Optionally turn on observation mode (dry run) and add Slack or Discord alerts.</span>
+            <span>Configure a valid publicly reachable upstream URL and optional Slack or Discord webhooks.</span>
           </div>
           <div class="step-item" style="border-bottom: 1px solid var(--line);">
             <i>04</i>
-            <span>Send requests with your <span class="mono-code">x-aegis-api-key</span> header and follow them in the Analytics console.</span>
+            <span>Send requests through AegisGate using the <span class="mono-code">x-aegis-api-key</span> header and inspect project telemetry.</span>
           </div>
 
           <div class="callout-box">
-            The API key is shown once. It cannot be recovered or viewed again.
+            API-key plaintext is shown only when created or rotated; existing keys cannot be retrieved and support rotation and revocation. The signature tripwire is always enforcing (dry-run is a legacy ignored field) and LLM diagnosis is not enabled. Regular tenant accounts see only owned projects and telemetry, not operator-only global controls.
           </div>
 
           <a class="btn" href="https://aegis-gate.vercel.app/#/dashboard" target="_blank" rel="noopener noreferrer">
@@ -997,27 +1206,29 @@
         <div class="path-panel">
           <div class="path-tag">PATH B / SELF-HOST</div>
           <h3>Run it on your machine</h3>
-          <p>Deploy the gateway with Docker Compose next to your own backend. You hold the keys and the configuration.</p>
+          <p>Deploy the non-root container stack with Docker Compose using the single root <span class="mono-code">.env</span> file. Do not expose database, cache or broker ports publicly.</p>
 
           <div class="step-item">
             <i>01</i>
-            <span>Clone the repository.</span>
+            <span>Clone the AegisGate repository:<code class="step-code-inline">git clone https://github.com/RohitSirvi898/AegisGate.git
+cd AegisGate</code></span>
           </div>
           <div class="step-item">
             <i>02</i>
-            <span>Set UPSTREAM_TARGET_URL and your secrets in docker-compose.yml.</span>
+            <span>Copy <span class="mono-code">.env.example</span> to the root <span class="mono-code">.env</span> and populate strong credentials and app settings (see <span class="mono-code">.env.example</span> for variable names).</span>
           </div>
           <div class="step-item">
             <i>03</i>
-            <span>Start the stack: <span class="mono-code">docker compose up -d --build</span></span>
+            <span>Validate and start Docker Compose:<code class="step-code-inline">docker compose --env-file .env -f docker-compose.yml config -q
+docker compose --env-file .env -f docker-compose.yml up -d --build</code></span>
           </div>
           <div class="step-item" style="border-bottom: 1px solid var(--line);">
             <i>04</i>
-            <span>Send requests to port <span class="mono-code">8080</span> with your <span class="mono-code">x-aegis-api-key</span> header.</span>
+            <span>Open the dashboard (<span class="mono-code">localhost:5173</span>), provision a project with its allowed upstream, and send requests to the gateway (<span class="mono-code">localhost:8080</span>) with its API key.</span>
           </div>
 
           <div class="callout-box">
-            Needs Redis, RabbitMQ and MongoDB (Atlas or your own). The admin console listens on 127.0.0.1:9090 by default and is not published. Running a backend on localhost or a private network? The operator enables ALLOW_PRIVATE_UPSTREAMS in the deployment config. TLS is not terminated here, so put Caddy, a load balancer or Cloudflare in front outside local use.
+            Health checks &amp; graceful shutdown: gateway <span class="mono-code">/livez</span> &amp; <span class="mono-code">/readyz</span>, dashboard <span class="mono-code">/healthz</span>, worker internal port <span class="mono-code">9091</span>. Redis, RabbitMQ and MongoDB run over internal Docker networking. Application containers (<span class="mono-code">gateway-core</span>, <span class="mono-code">async-audit-worker</span> and <span class="mono-code">admin-dashboard</span>) run non-root with least-privilege defaults (<span class="mono-code">cap_drop: ALL</span>, <span class="mono-code">no-new-privileges</span>). External production access requires HTTPS termination and explicit <span class="mono-code">CORS_ALLOWED_ORIGINS</span>. Private and reserved upstream targets are always blocked.
           </div>
 
           <a class="btn btn-outline" href="https://github.com/RohitSirvi898/AegisGate" target="_blank" rel="noopener noreferrer">
@@ -1033,10 +1244,10 @@
        ======================================================================== -->
   <section id="path" class="section-block">
     <div class="container">
-      <div class="section-eyebrow">§ 02 / Checkpoint sequence</div>
-      <h2 class="section-title">Nine checks. Same order. Every time.</h2>
+      <div class="section-eyebrow">§ 02 / Data-plane pipeline</div>
+      <h2 class="section-title">Nine stages of data-plane protection.</h2>
       <p class="section-lead">
-        Every request passes the same ordered checks. The first one that fails ends it, so rejected traffic never touches your backend.
+        Conceptual groupings of data-plane middleware executed in order. Health checks, control-plane endpoints, rejected requests and cache hits do not execute the complete upstream path.
       </p>
 
       <div class="ledger-list" id="checkpointList"></div>
@@ -1051,7 +1262,7 @@
       <div class="section-eyebrow">§ 03 / Failure behavior</div>
       <h2 class="section-title">What happens when something fails</h2>
       <p class="section-lead">
-        Protection layers fail open to keep legitimate traffic flowing. Identity checks fail closed.
+        Failure posture depends on the component. Authentication, auth/telemetry quotas and internal filtering errors fail closed; cache and IP-jail reads can fail open with degradation headers.
       </p>
 
       <div class="table-container">
@@ -1066,34 +1277,58 @@
           </thead>
           <tbody>
             <tr>
-              <td>Redis (rate limit, jail, cache)</td>
-              <td>Requests keep flowing</td>
-              <td>Fails open. Protection is reduced until Redis returns.</td>
+              <td>Redis (rate limiter)</td>
+              <td>Fallback or 503</td>
+              <td>Data-plane and regular control-plane quotas use bounded local fallback counters (still enforced). Auth and telemetry-ingest quotas fail closed with 503.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--bronze);">Mixed</span></td>
+            </tr>
+            <tr>
+              <td>Redis (IP jail)</td>
+              <td>Check bypassed</td>
+              <td>Data-plane jail checks can fail open with the <span class="mono">X-Aegis-Jail-Degraded</span> header.</td>
               <td><span class="posture-pill" style="--pill-color: var(--bronze);">Fails open</span></td>
             </tr>
             <tr>
-              <td>API key and token checks</td>
-              <td>Request rejected</td>
-              <td>Fails closed. Nothing unauthenticated passes.</td>
+              <td>Redis (response cache)</td>
+              <td>Cache bypassed</td>
+              <td>Redis cache dependency errors fail open through safe cache bypass toward upstream checks.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--bronze);">Fails open</span></td>
+            </tr>
+            <tr>
+              <td>Cache-stage DNS validation</td>
+              <td>503 returned</td>
+              <td>Separate from Redis failure: SSRF-safe DNS validation (including revalidation before serving coalesced responses) rejects unsafe or unavailable targets with <span class="mono">503 upstream_unavailable</span> and <span class="mono">X-Aegis-Cache: BYPASS</span>.</td>
               <td><span class="posture-pill" style="--pill-color: var(--success);">Fails closed</span></td>
             </tr>
             <tr>
-              <td>Your backend</td>
-              <td>Circuit opens after 5 consecutive failures</td>
-              <td>Fast 503 for 30 seconds, then one probe request.</td>
+              <td>API-key and JWT checks</td>
+              <td>Request rejected</td>
+              <td>Fails closed. Invalid credentials return <span class="mono">401</span>; authentication dependency failures (e.g. MongoDB unavailable) return <span class="mono">503 auth_backend_unavailable</span> and never permit anonymous access.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--success);">Fails closed</span></td>
+            </tr>
+            <tr>
+              <td>Signature tripwire</td>
+              <td>403 or 503</td>
+              <td>Recognized SQLi/XSS signatures return 403. Internal filtering errors fail closed with 503.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--success);">Fails closed</span></td>
+            </tr>
+            <tr>
+              <td>Upstream backend</td>
+              <td>Circuit opens</td>
+              <td>Default: opens after 5 consecutive failures, waits 30 s, then runs one synthetic recovery probe. Saturated requests are rejected via bulkhead limits.</td>
               <td><span class="posture-pill" style="--pill-color: var(--danger);">Isolated</span></td>
             </tr>
             <tr>
               <td>RabbitMQ</td>
-              <td>Gateway keeps proxying</td>
-              <td>Events wait in a 1,000-event memory buffer; the oldest are dropped beyond that.</td>
-              <td><span class="posture-pill" style="--pill-color: var(--muted);">Buffers</span></td>
+              <td>Decoupled proxy</td>
+              <td>Normal proxy traffic continues with best-effort async publishing. Default combined capacity: 1,000 events / 8 MiB. New events are rejected when full; bounded retries, publisher confirmations, auto-reconnect and expiration apply. Not lossless.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--muted);">Bounded</span></td>
             </tr>
             <tr>
               <td>MongoDB</td>
-              <td>Audit worker backs off</td>
-              <td>Events wait in the queue until it recovers.</td>
-              <td><span class="posture-pill" style="--pill-color: var(--muted);">Backs off</span></td>
+              <td>503 or retries</td>
+              <td>Required for authoritative project authentication (503 on failure). Worker uses bounded persistence retries; failed events can move to the DLQ via confirmed broker handoff.</td>
+              <td><span class="posture-pill" style="--pill-color: var(--success);">Fails closed</span></td>
             </tr>
           </tbody>
         </table>
@@ -1111,20 +1346,21 @@
           <div class="section-eyebrow">§ 04 / Audit trail</div>
           <h2 class="section-title">See what was blocked</h2>
           <p class="section-lead" style="margin-bottom: 0;">
-            A console for jailed IPs, circuit breaker state, the live threat stream, per-project settings and the dead-letter queue.
+            Tenant-scoped views cover owned projects, settings, redacted project telemetry (idempotent MongoDB persistence, not exactly-once delivery) and authorized DLQ replay with atomic replay claims. Operator-only scope adds global jailed IPs, global circuit-breaker inspection and global data-plane latency metrics.
           </p>
 
-          <div class="readout-card">
+          <p class="illustrative-note">Illustrative dashboard data (not live production metrics):</p>
+          <div class="readout-card" style="margin-top: 12px;">
             <div>
-              <span>Jailed IPs</span>
+              <span>Jailed IPs (operator-only)</span>
               <b>6</b>
             </div>
             <div>
-              <span>Open circuit breakers</span>
+              <span>Open circuit breakers (operator-only)</span>
               <b class="danger-val">1</b>
             </div>
             <div>
-              <span>Critical threats</span>
+              <span>Critical threats (illustrative)</span>
               <b class="danger-val">42</b>
             </div>
           </div>
@@ -1139,18 +1375,24 @@
         <div class="terminal-box">
           <div class="terminal-header">
             <span class="terminal-dot"></span>
-            <span>send a request</span>
+            <span>server-side request example</span>
           </div>
-          <pre><code><span class="syntax-cm">// Point your client at the gateway and add one header.
-// The backend stays unchanged.</span>
-<span class="syntax-kw">fetch</span>(<span class="syntax-str">'http://localhost:8080/api/v1/orders'</span>, {
-  method: <span class="syntax-str">'POST'</span>,
-  headers: {
-    <span class="syntax-str">'Content-Type'</span>: <span class="syntax-str">'application/json'</span>,
-    <span class="syntax-str">'x-aegis-api-key'</span>: <span class="syntax-str">'ag_live_REPLACE_ME'</span>
-  },
-  body: JSON.stringify({ item: <span class="syntax-str">'Widget'</span>, qty: 2 })
-})</code></pre>
+          <pre><code><span class="syntax-cm">// Server-side only. Store your API key securely;
+// never embed it in publicly delivered frontend JS.</span>
+<span class="syntax-kw">const</span> response = <span class="syntax-kw">await</span> <span class="syntax-kw">fetch</span>(
+  <span class="syntax-str">'http://localhost:8080/api/v1/orders'</span>,
+  {
+    method: <span class="syntax-str">'POST'</span>,
+    headers: {
+      <span class="syntax-str">'Content-Type'</span>: <span class="syntax-str">'application/json'</span>,
+      <span class="syntax-str">'x-aegis-api-key'</span>: process.env.AEGIS_API_KEY
+    },
+    body: JSON.stringify({
+      item: <span class="syntax-str">'Widget'</span>,
+      qty: 2
+    })
+  }
+);</code></pre>
         </div>
       </div>
     </div>
@@ -1165,13 +1407,14 @@
       <h2 class="section-title">What it is not</h2>
 
       <div class="boundaries-grid">
-        <div class="boundary-item">Not a WAF. The tripwire is a coarse filter; keep using parameterized queries.</div>
-        <div class="boundary-item">Not a replacement for Nginx, Traefik, Kong or Cloudflare.</div>
-        <div class="boundary-item">Circuit breaker state is kept per gateway instance.</div>
-        <div class="boundary-item">Rate limits use fixed windows, so short bursts can pass at window edges.</div>
-        <div class="boundary-item">TLS is not terminated here. Put Caddy, a load balancer or Cloudflare in front.</div>
-        <div class="boundary-item">One instance each of Redis, RabbitMQ and MongoDB; no high availability.</div>
-        <div class="boundary-item">No published benchmarks yet.</div>
+        <div class="boundary-item">Not a comprehensive WAF. Does not replace secure application coding, authorization or parameterized queries.</div>
+        <div class="boundary-item">Not a universal replacement for Nginx, Kong, Traefik or Cloudflare.</div>
+        <div class="boundary-item">Rate limiting uses fixed windows; boundary bursts remain possible at window edges.</div>
+        <div class="boundary-item">Circuit-breaker state is per gateway instance, not shared across replicas.</div>
+        <div class="boundary-item">Single-instance gateway and infrastructure deployment does not establish high availability.</div>
+        <div class="boundary-item">TLS termination requires an external reverse proxy or load balancer in the current deployment architecture.</div>
+        <div class="boundary-item">Private and reserved upstream destinations are prohibited unconditionally.</div>
+        <div class="boundary-item">Production throughput and latency guarantees are not established. A controlled local benchmark (stubbed DB/Redis) ran 20 concurrent cacheable requests: 1 upstream hit, 1 MISS and 19 HITs, with cache runtime counters returning to zero. See <a class="boundary-link" href="https://github.com/RohitSirvi898/AegisGate/blob/c874976/Improvements/PHASE_08_ACCEPTANCE_REPORT.md" target="_blank" rel="noopener noreferrer">Phase 8 Acceptance Report</a>.</div>
       </div>
     </div>
   </section>
@@ -1205,162 +1448,443 @@
        ======================================================================== -->
   <script>
     (function () {
-      // 1. Checkpoint Definitions
-      const CHECKPOINTS = [
-        ['Body size', 'Requests over 100 KB are rejected with 413.', '413', 'Body'],
-        ['Client IP', 'Taken from the socket. X-Forwarded-For is trusted only from configured proxies.', '', 'Client IP'],
-        ['IP jail', 'Banned IPs get 403 immediately.', '403', 'IP jail'],
-        ['Authentication', 'API key, plus optional JWT. Failures return 401.', '401', 'Auth'],
-        ['Rate limit', 'A Redis Lua script. Over the limit returns 429.', '429', 'Rate limit'],
-        ['Tripwire', 'SQL injection, XSS and path traversal patterns return 403.', '403', 'Tripwire'],
-        ['Cache', 'Whitelisted public GET routes only, and never when Authorization or Cookie is present.', 'HIT', 'Cache'],
-        ['Circuit breaker and bulkhead', 'Fast 503 when an upstream is failing or already has 100 requests in flight.', '503', 'Breaker'],
-        ['Proxy', 'Forwarded to your backend. A response slower than 5 seconds returns 504.', '504', 'Proxy']
+      'use strict';
+
+      // 1. Canonical Nine-Stage Data-Plane Configuration (Single Source of Truth)
+      const PIPELINE_STAGES = [
+        {
+          id: 'client-ip-path',
+          number: '01',
+          gateIndex: 0,
+          name: 'Client IP & path validation',
+          gateLabel: 'IP / path',
+          badge: '400',
+          badgeType: 'deny',
+          description: 'Derive verified client IP; trust forwarded headers only from configured proxy CIDRs; normalize IPv6 identities to /64; reject ambiguous or prohibited paths.',
+          denials: [
+            { code: '400', reason: 'bad_request', detail: 'ambiguous path' }
+          ]
+        },
+        {
+          id: 'request-framing',
+          number: '02',
+          gateIndex: 1,
+          name: 'Request framing',
+          gateLabel: 'Framing',
+          badge: '400/413',
+          badgeType: 'deny',
+          description: 'Validate Content-Length and Transfer-Encoding. Reject conflicting framing, oversized announced bodies and unsupported content encoding.',
+          denials: [
+            { code: '400', reason: 'bad_request', detail: 'invalid framing' },
+            { code: '413', reason: 'payload_too_large', detail: 'announced body over 100 KiB' },
+            { code: '415', reason: 'unsupported_media_type', detail: 'unsupported content encoding' }
+          ]
+        },
+        {
+          id: 'ip-jail-preauth',
+          number: '03',
+          gateIndex: 2,
+          name: 'IP jail & pre-auth quota',
+          gateLabel: 'Jail/Pre',
+          badge: '403/429',
+          badgeType: 'deny',
+          description: 'Reject jailed clients (score-based IP jail) and apply atomic Redis Lua pre-auth IP quota before DB work (default: 120 req/min/IP).',
+          denials: [
+            { code: '403', reason: 'ip_jailed', detail: 'jailed client' },
+            { code: '429', reason: 'rate_limited', detail: 'pre-auth quota exceeded' }
+          ]
+        },
+        {
+          id: 'bounded-body',
+          number: '04',
+          gateIndex: 3,
+          name: 'Bounded body reading',
+          gateLabel: 'Body',
+          badge: '413',
+          badgeType: 'deny',
+          description: 'Enforce the 100 KiB (102,400-byte) byte limit across framed and chunked bodies. Bound concurrent body readers, retained bytes and read time.',
+          denials: [
+            { code: '413', reason: 'payload_too_large', detail: 'body exceeds 102,400 bytes' },
+            { code: '400', reason: 'bad_request', detail: 'body deadline or invalid body' },
+            { code: '503', reason: 'upstream_saturated', detail: 'body-reader or memory saturation' }
+          ]
+        },
+        {
+          id: 'api-key-auth',
+          number: '05',
+          gateIndex: 4,
+          name: 'API-key authentication',
+          gateLabel: 'Auth',
+          badge: '401/503',
+          badgeType: 'deny',
+          description: 'Validate project API-key format and resolve authoritative hashed credentials via MongoDB (rotation & revocation supported). Distinct from control-plane JWT auth.',
+          denials: [
+            { code: '401', reason: 'invalid_or_missing_credentials', detail: 'missing, invalid or revoked key' },
+            { code: '503', reason: 'auth_backend_unavailable', detail: 'auth dependency unavailable' }
+          ]
+        },
+        {
+          id: 'tenant-quota-tripwire',
+          number: '06',
+          gateIndex: 5,
+          name: 'Tenant quota & tripwire',
+          gateLabel: 'Quota/FW',
+          badge: '429/403',
+          badgeType: 'deny',
+          description: 'Default quota: 20 req/min per project and IP. Validate resolved upstream URL and apply the deterministic SQLi/XSS signature tripwire (not AI or a full WAF).',
+          denials: [
+            { code: '429', reason: 'rate_limited', detail: 'tenant quota exceeded' },
+            { code: '403', reason: 'request_blocked', detail: 'signature tripwire match' },
+            { code: '503', reason: 'upstream_unavailable', detail: 'unsafe or unavailable target' }
+          ]
+        },
+        {
+          id: 'response-cache',
+          number: '07',
+          gateIndex: 6,
+          name: 'Response cache',
+          gateLabel: 'Cache',
+          badge: 'HIT/503',
+          badgeType: 'hit',
+          isCacheStage: true,
+          description: 'Opt-in tenant-isolated caching for eligible public GET representations (auth required; bypasses Authorization/Cookie). Redis errors fail open via safe bypass. SSRF-safe DNS validation—including revalidation before serving coalesced responses—rejects unsafe targets with 503 upstream_unavailable (X-Aegis-Cache: BYPASS).',
+          denials: [
+            { code: '503', reason: 'upstream_unavailable', detail: 'cache DNS validation failed (X-Aegis-Cache: BYPASS)' }
+          ]
+        },
+        {
+          id: 'circuit-breaker-bulkhead',
+          number: '08',
+          gateIndex: 7,
+          name: 'Circuit breaker & bulkhead',
+          gateLabel: 'Breaker',
+          badge: '503',
+          badgeType: 'deny',
+          description: 'Per-origin circuit breaker (default: 5 failures, 30 s cooldown, single HALF_OPEN probe) with default concurrency caps of 100 per origin and 256 global.',
+          denials: [
+            { code: '503', reason: 'upstream_unavailable', detail: 'circuit open' },
+            { code: '503', reason: 'upstream_saturated', detail: 'bulkhead limit reached' }
+          ]
+        },
+        {
+          id: 'dns-pinned-proxy',
+          number: '09',
+          gateIndex: 8,
+          name: 'DNS-pinned upstream proxy',
+          gateLabel: 'Proxy',
+          badge: '503/504',
+          badgeType: 'deny',
+          description: 'Sanitize forwarding headers, enforce SSRF-safe DNS pinning (no private/reserved targets), default 2 s connect / 5 s total deadlines, and stream with backpressure.',
+          denials: [
+            { code: '503', reason: 'upstream_unavailable', detail: 'upstream unreachable or unsafe DNS' },
+            { code: '504', reason: 'upstream_timeout', detail: 'before response headers sent' }
+          ]
+        }
       ];
 
-      // 2. Render Checkpoints Ledger
-      const listContainer = document.getElementById('checkpointList');
-      if (listContainer) {
-        listContainer.innerHTML = CHECKPOINTS.map((item, index) => {
-          const numStr = String(index + 1).padStart(2, '0');
-          let badgeHtml = '<span class="code-badge badge-pass">pass</span>';
-          if (item[2] === 'HIT') {
-            badgeHtml = '<span class="code-badge badge-hit">HIT</span>';
-          } else if (item[2]) {
-            badgeHtml = `<span class="code-badge">${item[2]}</span>`;
-          }
-
-          return `
-            <div class="checkpoint-row">
-              <span class="checkpoint-num">${numStr}</span>
-              <h3 class="checkpoint-name">${item[0]}</h3>
-              <p class="checkpoint-desc">${item[1]}</p>
-              ${badgeHtml}
-            </div>
-          `;
-        }).join('');
+      function isValidStageList(stages) {
+        return Array.isArray(stages) &&
+          stages.length === 9 &&
+          stages.every((s, idx) =>
+            s &&
+            typeof s.name === 'string' &&
+            typeof s.gateLabel === 'string' &&
+            typeof s.description === 'string' &&
+            s.gateIndex === idx &&
+            Array.isArray(s.denials)
+          );
       }
 
-      // 3. Scroll Reveal with IntersectionObserver
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          }
-        });
-      }, { threshold: 0.35 });
+      if (!isValidStageList(PIPELINE_STAGES)) {
+        return;
+      }
 
-      document.querySelectorAll('.checkpoint-row').forEach((row) => observer.observe(row));
+      const CACHE_STAGE = PIPELINE_STAGES.find((s) => s.isCacheStage);
+      const CACHE_GATE_INDEX = CACHE_STAGE ? CACHE_STAGE.gateIndex : -1;
+
+      const DENIAL_SCENARIOS = PIPELINE_STAGES.flatMap((stage) =>
+        stage.denials.map((d) => ({
+          stageId: stage.id,
+          stageNumber: stage.number,
+          gateIndex: stage.gateIndex,
+          code: d.code,
+          reason: d.reason,
+          detail: d.detail
+        }))
+      );
+
+      // 2. Render Checkpoints Ledger Safely (no innerHTML)
+      const listContainer = document.getElementById('checkpointList');
+      if (listContainer) {
+        const fragment = document.createDocumentFragment();
+        PIPELINE_STAGES.forEach((stage) => {
+          const row = document.createElement('div');
+          row.className = 'checkpoint-row';
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'checkpoint-num';
+          numSpan.textContent = stage.number;
+
+          const titleEl = document.createElement('h3');
+          titleEl.className = 'checkpoint-name';
+          titleEl.textContent = stage.name;
+
+          const descEl = document.createElement('p');
+          descEl.className = 'checkpoint-desc';
+          descEl.textContent = stage.description;
+
+          const badgeEl = document.createElement('span');
+          badgeEl.className = 'code-badge';
+          if (stage.badgeType === 'hit') {
+            badgeEl.classList.add('badge-hit');
+          } else if (stage.badgeType === 'pass') {
+            badgeEl.classList.add('badge-pass');
+          }
+          badgeEl.textContent = stage.badge;
+
+          row.appendChild(numSpan);
+          row.appendChild(titleEl);
+          row.appendChild(descEl);
+          row.appendChild(badgeEl);
+          fragment.appendChild(row);
+        });
+        listContainer.textContent = '';
+        listContainer.appendChild(fragment);
+      }
+
+      // 3. Scroll Reveal with IntersectionObserver Fallback
+      const checkpointRows = Array.from(document.querySelectorAll('.checkpoint-row'));
+      const prefersReducedMotionQuery = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+
+      function revealAllRows() {
+        checkpointRows.forEach((row) => row.classList.add('in-view'));
+      }
+
+      if ((prefersReducedMotionQuery && prefersReducedMotionQuery.matches) || typeof IntersectionObserver !== 'function') {
+        revealAllRows();
+      } else {
+        try {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.25 });
+
+          checkpointRows.forEach((row) => observer.observe(row));
+        } catch {
+          revealAllRows();
+        }
+      }
 
       // 4. Perimeter Traffic Simulator Canvas
       const canvas = document.getElementById('simCanvas');
-      if (!canvas) return;
+      const fallbackEl = document.getElementById('canvasFallback');
+      if (!canvas || typeof canvas.getContext !== 'function') {
+        if (canvas) canvas.hidden = true;
+        if (fallbackEl) fallbackEl.hidden = false;
+        return;
+      }
 
-      const ctx = canvas.getContext('2d');
+      let ctx = null;
+      try {
+        ctx = canvas.getContext('2d');
+      } catch {
+        ctx = null;
+      }
+      if (!ctx) {
+        canvas.hidden = true;
+        if (fallbackEl) fallbackEl.hidden = false;
+        return;
+      }
+
       const logContainer = document.getElementById('auditLog');
       const passedCounter = document.getElementById('passedCount');
       const deniedCounter = document.getElementById('deniedCount');
-
-      let passedCount = 0;
-      let deniedCount = 0;
-      let recentLogs = [];
 
       const CANVAS_WIDTH = 1056;
       const CANVAS_HEIGHT = 280;
       const SCALE_FACTOR = 2;
       const LANES = [88, 140, 192];
+      const MAX_ACTIVE_PACKETS = 40;
+      const MAX_LOGS = 5;
+      const SPAWN_INTERVAL_MS = 680;
+      const DOC_SUBNETS = ['203.0.113.', '198.51.100.', '192.0.2.'];
 
-      const getGateX = (gateIndex) => 170 + gateIndex * (CANVAS_WIDTH - 340) / 8;
+      const getGateX = (gateIndex) => 170 + gateIndex * (CANVAS_WIDTH - 340) / (PIPELINE_STAGES.length - 1);
 
-      const DENIAL_TYPES = [
-        { gateIndex: 0, code: '413', reason: 'payload_too_large' },
-        { gateIndex: 2, code: '403', reason: 'ip_jailed' },
-        { gateIndex: 3, code: '401', reason: 'invalid_or_missing_credentials' },
-        { gateIndex: 4, code: '429', reason: 'rate_limited' },
-        { gateIndex: 5, code: '403', reason: 'request_blocked' },
-        { gateIndex: 7, code: '503', reason: 'upstream_unavailable' },
-        { gateIndex: 8, code: '504', reason: 'upstream_timeout' }
-      ];
+      let passedCount = 0;
+      let deniedCount = 0;
+      const recentLogs = [];
+      const packets = [];
+      let rafId = null;
+      let lastSpawnTime = 0;
+      let lastFrameTime = 0;
+      let isReducedMotion = Boolean(prefersReducedMotionQuery && prefersReducedMotionQuery.matches);
 
-      const SAMPLE_SUBNETS = ['203.0.113.', '198.51.100.', '192.0.2.'];
-      const generateRandomIp = () => {
-        const subnet = SAMPLE_SUBNETS[Math.floor(Math.random() * SAMPLE_SUBNETS.length)];
+      function generateSyntheticIp() {
+        const subnet = DOC_SUBNETS[Math.floor(Math.random() * DOC_SUBNETS.length)];
         const host = Math.floor(Math.random() * 240 + 10);
         return subnet + host;
-      };
+      }
 
-      function recordLog(statusCode, message, isSuccess) {
+      function renderLogs() {
+        if (!logContainer) return;
+        const fragment = document.createDocumentFragment();
+        recentLogs.forEach((log) => {
+          const line = document.createElement('div');
+          line.className = 'log-line';
+
+          const timeEl = document.createElement('span');
+          timeEl.className = 'log-time';
+          timeEl.textContent = log.time;
+
+          const codeEl = document.createElement('b');
+          codeEl.className = 'log-code ' + (log.isSuccess ? 'code-ok' : 'code-no');
+          codeEl.textContent = log.code;
+
+          const ipEl = document.createElement('span');
+          ipEl.className = 'log-ip';
+          ipEl.textContent = log.ip;
+
+          const msgEl = document.createElement('span');
+          msgEl.className = 'log-msg';
+          msgEl.textContent = log.message;
+
+          line.appendChild(timeEl);
+          line.appendChild(codeEl);
+          line.appendChild(ipEl);
+          line.appendChild(msgEl);
+          fragment.appendChild(line);
+        });
+        logContainer.textContent = '';
+        logContainer.appendChild(fragment);
+      }
+
+      function updateCounters() {
+        if (passedCounter) passedCounter.textContent = String(passedCount);
+        if (deniedCounter) deniedCounter.textContent = String(deniedCount);
+      }
+
+      function recordLog(ip, statusCode, message, isSuccess) {
         const now = new Date();
         const timeStr = [now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds()]
           .map((v) => String(v).padStart(2, '0'))
           .join(':');
 
-        const ip = generateRandomIp();
-        const codeClass = isSuccess ? 'code-ok' : 'code-no';
-
         recentLogs.unshift({
           time: timeStr,
           code: statusCode,
-          codeClass: codeClass,
+          isSuccess: Boolean(isSuccess),
           ip: ip,
           message: message
         });
 
-        if (recentLogs.length > 5) {
+        while (recentLogs.length > MAX_LOGS) {
           recentLogs.pop();
         }
 
-        if (logContainer) {
-          logContainer.innerHTML = recentLogs.map((log) => `
-            <div class="log-line">
-              <span class="log-time">${log.time}</span>
-              <b class="log-code ${log.codeClass}">${log.code}</b>
-              <span class="log-ip">${log.ip}</span>
-              <span class="log-msg">${log.message}</span>
-            </div>
-          `).join('');
-        }
-
-        if (passedCounter && deniedCounter) {
-          passedCounter.textContent = passedCount;
-          deniedCounter.textContent = deniedCount;
-        }
+        renderLogs();
+        updateCounters();
       }
 
-      // Particle Simulation State
-      const packets = [];
-      let lastSpawnTime = 0;
-      let lastFrameTime = performance.now();
-
-      function spawnPacket() {
-        const randomRoll = Math.random();
-        const laneY = LANES[Math.floor(Math.random() * LANES.length)];
-
+      function createPacket(overrides) {
+        const base = overrides || {};
+        const laneY = base.y !== undefined ? base.y : LANES[Math.floor(Math.random() * LANES.length)];
+        const ip = base.ip || generateSyntheticIp();
         const packet = {
           x: 30,
           y: laneY,
+          ip: ip,
           state: 'running',
-          timer: 0
+          timer: 0,
+          counted: false
         };
 
-        if (randomRoll < 0.52) {
+        if (base.outcome === 'pass') {
           packet.outcome = 'pass';
-        } else if (randomRoll < 0.64) {
+          packet.cacheMode = base.cacheMode || 'miss';
+          packet.statusCode = '200';
+          packet.reason = packet.cacheMode === 'bypass' ? 'cache_bypass->forwarded' : 'cache_miss->forwarded';
+        } else if (base.outcome === 'hit') {
           packet.outcome = 'hit';
-          packet.targetGate = 6;
-        } else {
-          const denial = DENIAL_TYPES[Math.floor(Math.random() * DENIAL_TYPES.length)];
+          packet.cacheMode = 'hit';
+          packet.targetGate = CACHE_GATE_INDEX;
+          packet.statusCode = '200';
+          packet.reason = 'cache_hit';
+        } else if (base.outcome === 'denied' && base.scenario) {
           packet.outcome = 'denied';
-          packet.targetGate = denial.gateIndex;
-          packet.statusCode = denial.code;
-          packet.reason = denial.reason;
+          packet.targetGate = base.scenario.gateIndex;
+          packet.statusCode = base.scenario.code;
+          packet.reason = base.scenario.reason;
+          packet.detail = base.scenario.detail;
+        } else {
+          const randomRoll = Math.random();
+          if (randomRoll < 0.44) {
+            packet.outcome = 'pass';
+            packet.cacheMode = randomRoll < 0.22 ? 'miss' : 'bypass';
+            packet.statusCode = '200';
+            packet.reason = packet.cacheMode === 'bypass' ? 'cache_bypass->forwarded' : 'cache_miss->forwarded';
+          } else if (randomRoll < 0.58 && CACHE_GATE_INDEX >= 0) {
+            packet.outcome = 'hit';
+            packet.cacheMode = 'hit';
+            packet.targetGate = CACHE_GATE_INDEX;
+            packet.statusCode = '200';
+            packet.reason = 'cache_hit';
+          } else if (DENIAL_SCENARIOS.length > 0) {
+            const denial = DENIAL_SCENARIOS[Math.floor(Math.random() * DENIAL_SCENARIOS.length)];
+            packet.outcome = 'denied';
+            packet.targetGate = denial.gateIndex;
+            packet.statusCode = denial.code;
+            packet.reason = denial.reason;
+            packet.detail = denial.detail;
+          } else {
+            packet.outcome = 'pass';
+            packet.cacheMode = 'miss';
+            packet.statusCode = '200';
+            packet.reason = 'cache_miss->forwarded';
+          }
         }
 
-        packets.push(packet);
+        return packet;
+      }
+
+      function spawnPacket() {
+        if (packets.length >= MAX_ACTIVE_PACKETS) return;
+        packets.push(createPacket());
+      }
+
+      function completePacket(p) {
+        if (p.counted) return;
+        p.counted = true;
+
+        if (p.outcome === 'pass') {
+          p.state = 'completed';
+          p.timer = 0;
+          passedCount += 1;
+          recordLog(p.ip, '200', `${p.reason || 'forwarded'} (simulated)`, true);
+        } else if (p.outcome === 'hit') {
+          p.state = 'rebounding';
+          passedCount += 1;
+          const stageNum = CACHE_STAGE ? CACHE_STAGE.number : String(p.targetGate + 1).padStart(2, '0');
+          recordLog(p.ip, '200', `cache_hit [S${stageNum}] (simulated)`, true);
+        } else {
+          p.state = 'denied';
+          deniedCount += 1;
+          const stage = PIPELINE_STAGES[p.targetGate];
+          const stageNum = stage ? stage.number : String(p.targetGate + 1).padStart(2, '0');
+          const msg = p.detail
+            ? `${p.reason} [S${stageNum}: ${p.detail}]`
+            : `${p.reason} [S${stageNum}]`;
+          recordLog(p.ip, p.statusCode, msg, false);
+        }
       }
 
       function drawStaticCorridor() {
-        // Left Untrusted Area
         ctx.fillStyle = 'rgba(229, 83, 61, 0.05)';
         ctx.fillRect(0, 0, 110, CANVAS_HEIGHT);
 
@@ -1373,7 +1897,6 @@
           ctx.stroke();
         }
 
-        // Right Backend Area
         ctx.fillStyle = 'rgba(95, 191, 143, 0.06)';
         ctx.fillRect(CANVAS_WIDTH - 110, 0, 110, CANVAS_HEIGHT);
 
@@ -1382,10 +1905,9 @@
         ctx.textAlign = 'left';
         ctx.fillText('UNTRUSTED', 12, 20);
         ctx.textAlign = 'right';
-        ctx.fillText('YOUR BACKEND', CANVAS_WIDTH - 12, 20);
+        ctx.fillText('UPSTREAM', CANVAS_WIDTH - 12, 20);
         ctx.textAlign = 'center';
 
-        // Traffic Lanes (Dashed Lines)
         ctx.setLineDash([2, 5]);
         ctx.strokeStyle = '#26302B';
         LANES.forEach((y) => {
@@ -1396,9 +1918,8 @@
         });
         ctx.setLineDash([]);
 
-        // 9 Checkpoint Gate Posts
-        for (let i = 0; i < 9; i++) {
-          const gx = getGateX(i);
+        PIPELINE_STAGES.forEach((stage) => {
+          const gx = getGateX(stage.gateIndex);
           ctx.fillStyle = '#4A564E';
 
           const segments = [
@@ -1412,29 +1933,95 @@
             ctx.fillRect(gx - 2, top, 4, bottom - top);
           });
 
-          // Gate Number & Label
           ctx.fillStyle = '#D4A24C';
-          ctx.fillText('0' + (i + 1), gx, 32);
+          ctx.fillText(stage.number, gx, 32);
           ctx.fillStyle = '#9BA59D';
-          ctx.fillText(CHECKPOINTS[i][3], gx, 258);
+          ctx.fillText(stage.gateLabel, gx, 258);
+        });
+      }
+
+      function drawReducedMotionSnapshot() {
+        ctx.setTransform(SCALE_FACTOR, 0, 0, SCALE_FACTOR, 0, 0);
+        ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        drawStaticCorridor();
+
+        const previewDenial = DENIAL_SCENARIOS.find((s) => s.reason === 'request_blocked') || DENIAL_SCENARIOS[0];
+        const previewPassIp = DOC_SUBNETS[2] + '42';
+        const previewHitIp = DOC_SUBNETS[1] + '18';
+        const previewDenyIp = DOC_SUBNETS[0] + '77';
+
+        const markers = [
+          { x: CANVAS_WIDTH - 64, y: LANES[0], color: '#5FBF8F', label: '200' }
+        ];
+        if (CACHE_STAGE) {
+          markers.push({
+            x: getGateX(CACHE_STAGE.gateIndex) - 16,
+            y: LANES[1],
+            color: '#5FBF8F',
+            label: 'HIT'
+          });
+        }
+        if (previewDenial) {
+          markers.push({
+            x: getGateX(previewDenial.gateIndex) - 16,
+            y: LANES[2],
+            color: '#E5533D',
+            label: previewDenial.code
+          });
+        }
+
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        markers.forEach((m) => {
+          ctx.fillStyle = m.color;
+          ctx.fillRect(m.x - 4, m.y - 4, 8, 8);
+          ctx.fillText(m.label, m.x, m.y - 12);
+        });
+
+        recentLogs.length = 0;
+        passedCount = CACHE_STAGE ? 2 : 1;
+        deniedCount = previewDenial ? 1 : 0;
+        recordLog(previewPassIp, '200', 'forwarded (simulated static preview)', true);
+        if (CACHE_STAGE) {
+          recordLog(previewHitIp, '200', `cache_hit [S${CACHE_STAGE.number}] (simulated static preview)`, true);
+        }
+        if (previewDenial) {
+          recordLog(
+            previewDenyIp,
+            previewDenial.code,
+            `${previewDenial.reason} [S${previewDenial.stageNumber}: ${previewDenial.detail}]`,
+            false
+          );
+        }
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
         }
       }
 
       function renderFrame(timestamp) {
-        const delta = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+        if (isReducedMotion || document.hidden) {
+          rafId = null;
+          return;
+        }
+
+        const delta = lastFrameTime > 0
+          ? Math.min(Math.max((timestamp - lastFrameTime) / 1000, 0), 0.05)
+          : 0;
         lastFrameTime = timestamp;
 
-        if (timestamp - lastSpawnTime > 620) {
+        if (timestamp - lastSpawnTime > SPAWN_INTERVAL_MS) {
           lastSpawnTime = timestamp;
           spawnPacket();
         }
 
         ctx.setTransform(SCALE_FACTOR, 0, 0, SCALE_FACTOR, 0, 0);
         ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
         drawStaticCorridor();
 
-        // Update and Render Packets
         for (let i = packets.length - 1; i >= 0; i--) {
           const p = packets[i];
 
@@ -1446,20 +2033,7 @@
 
             if (p.x >= stopX) {
               p.x = stopX;
-              if (p.outcome === 'pass') {
-                p.state = 'completed';
-                p.timer = 0;
-                passedCount++;
-                recordLog('200', 'forwarded', true);
-              } else if (p.outcome === 'hit') {
-                p.state = 'rebounding';
-                passedCount++;
-                recordLog('200', 'cache_hit', true);
-              } else {
-                p.state = 'denied';
-                deniedCount++;
-                recordLog(p.statusCode, p.reason, false);
-              }
+              completePacket(p);
             }
           } else if (p.state === 'rebounding') {
             p.x -= 260 * delta;
@@ -1475,7 +2049,6 @@
             }
           }
 
-          // Determine Packet Color & Alpha
           const packetColor = (p.state === 'denied')
             ? '#E5533D'
             : (p.outcome === 'hit' || p.x > CANVAS_WIDTH - 120)
@@ -1491,17 +2064,15 @@
           ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
 
           if (p.state === 'denied') {
-            // Expanding Shockwave Box
             ctx.strokeStyle = '#E5533D';
             ctx.lineWidth = 1.5;
             const ringSize = 6 + p.timer * 22;
             ctx.strokeRect(p.x - ringSize, p.y - ringSize, 2 * ringSize, 2 * ringSize);
 
-            // Floating Status Code
             ctx.font = '500 12px "JetBrains Mono", monospace';
-            ctx.fillText(p.statusCode, p.x - 8, p.y - 16 - p.timer * 10);
+            ctx.textAlign = 'center';
+            ctx.fillText(p.statusCode, p.x, p.y - 16 - p.timer * 10);
           } else {
-            // Subtle Motion Trail
             ctx.fillStyle = packetColor;
             ctx.globalAlpha = alpha * 0.3;
             ctx.fillRect(p.x - 18, p.y - 1.5, 14, 3);
@@ -1510,10 +2081,48 @@
           ctx.globalAlpha = 1;
         }
 
-        requestAnimationFrame(renderFrame);
+        rafId = requestAnimationFrame(renderFrame);
       }
 
-      requestAnimationFrame(renderFrame);
+      function startLoop() {
+        if (isReducedMotion || document.hidden || rafId !== null) return;
+        lastFrameTime = 0;
+        lastSpawnTime = 0;
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      });
+
+      if (prefersReducedMotionQuery && typeof prefersReducedMotionQuery.addEventListener === 'function') {
+        prefersReducedMotionQuery.addEventListener('change', (event) => {
+          isReducedMotion = Boolean(event.matches);
+          if (isReducedMotion) {
+            stopLoop();
+            packets.length = 0;
+            revealAllRows();
+            drawReducedMotionSnapshot();
+          } else {
+            recentLogs.length = 0;
+            passedCount = 0;
+            deniedCount = 0;
+            renderLogs();
+            updateCounters();
+            startLoop();
+          }
+        });
+      }
+
+      if (isReducedMotion) {
+        drawReducedMotionSnapshot();
+      } else {
+        startLoop();
+      }
     })();
   </script>
 </body>

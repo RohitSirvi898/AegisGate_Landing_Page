@@ -1,137 +1,72 @@
-# AegisGate Landing Page 🛡️
+# AegisGate Landing Page
 
-[![Vite](https://img.shields.io/badge/Vite-8.2-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue.style=flat-square)](LICENSE)
+Landing page for **AegisGate** — a multi-tenant API security gateway and reverse proxy for microservices, providing centralized authentication, rate limiting, request filtering, SSRF protection, response caching, upstream failure isolation and asynchronous security telemetry.
 
-> **Zero-Config API Gateway & AI Threat Detection**  
-> Protect your microservices in under 2 minutes with sub-5ms edge security, atomic O(1) rate limiting, stateless JWT auth, and an Isolation Forest ML firewall. **Zero backend code changes required.**
-
----
-
-## 🚀 Links & Resources
+## Links
 
 - **Live Dashboard**: [aegis-gate.vercel.app/#/dashboard](https://aegis-gate.vercel.app/#/dashboard)
-- **Main Engine Repository**: [github.com/RohitSirvi898/AegisGate](https://github.com/RohitSirvi898/AegisGate)
+- **Main AegisGate Repository**: [github.com/RohitSirvi898/AegisGate](https://github.com/RohitSirvi898/AegisGate)
 - **Landing Page Repository**: [github.com/RohitSirvi898/AegisGate_Landing_Page](https://github.com/RohitSirvi898/AegisGate_Landing_Page)
+- **Phase 8 Local Verification Report**: [Improvements/PHASE_08_ACCEPTANCE_REPORT.md](https://github.com/RohitSirvi898/AegisGate/blob/c874976/Improvements/PHASE_08_ACCEPTANCE_REPORT.md)
 
----
+## Architecture & Entry Point
 
-## ⚡ Key Highlights & Benchmarks
+The production landing page is implemented entirely in [`index.html`](index.html) using static HTML, CSS, vanilla JavaScript and Canvas. Vite (`vite.config.js`) builds `index.html` directly into `dist/index.html`.
 
-| Metric | Measured Value | Description |
-| :--- | :--- | :--- |
-| **Gateway Overhead** | `< 5ms` | Sub-5ms latency added to requests |
-| **ML Anomaly Scoring** | `1.82ms` | Isolation Forest structural payload inspection |
-| **Rate Limiting** | `3–4ms` | Atomic O(1) Redis Lua script execution |
-| **Avg Total Proxied Response** | `34ms` | Benchmarked across 110 Postman iterations |
-| **Privacy Compliance** | `100% Air-Gapped` | Strict opt-out for zero external egress |
+A single canonical `PIPELINE_STAGES` configuration in `index.html` drives:
 
----
+- The nine-stage data-plane ledger
+- The simulated Canvas traffic corridor (gate numbering, labels, positions, cache-hit stage and denial scenarios)
+- Synthetic request event log entries and counters
 
-## 🌌 Dual-Plane Architecture
+All traffic, counters, logs and dashboard readout numbers shown on the landing page are **simulated or illustrative**, not live production metrics.
 
-AegisGate operates on a decoupled **dual-plane architecture** where synchronous edge enforcement never waits on asynchronous threat intelligence:
+### Tech Stack
 
-```
-[ Data Plane · <5ms ]
-Ingress Proxy (:8080) ──> JWT Auth (stateless) ──> Rate Limiter (Redis · Lua) ──> ML Scan (Isolation Forest) ──> Upstream
-                                                                                        │
-                                                                                        ▼
-[ Control Plane · Async ]                                                          Dispatch (RabbitMQ · async)
-                                                                                        │
-                                                                                        ├──> PII Redaction (local regex)
-                                                                                        └──> LLM Diagnosis (+ alerts)
-```
+- **Entry point**: Static HTML5, CSS3, ES2020+ JavaScript, HTML5 Canvas 2D
+- **Build & Dev Server**: [Vite](https://vite.dev/) `8.2.x`
+- **Linting**: [ESLint](https://eslint.org/) `10.8.x`
+- **Fonts**: Barlow Condensed, Barlow, JetBrains Mono (Google Fonts)
 
-1. **Data Plane (Synchronous Edge Enforcement)**
-   - **Ingress Proxy**: Entry point routing traffic to backends with zero code modification.
-   - **JWT Auth**: High-speed stateless verification (**Fail-Closed** policy).
-   - **Rate Limiter**: O(1) atomic Lua script execution in Redis (**Fail-Open** policy).
-   - **ML Scan**: 1.82ms anomaly evaluation using structural metrics.
-   - **Upstream**: Safe forward to your target services.
+### Unused Legacy Files & Dependencies
 
-2. **Control Plane (Asynchronous AI Intelligence)**
-   - **Dispatch**: Non-blocking message queue via RabbitMQ.
-   - **PII Redaction**: Local regex scrubbing passwords, credit cards, SSNs, and emails.
-   - **LLM Diagnosis**: Asynchronous LLM threat analysis and webhook alerts (Slack & Discord).
+The previously unmounted React template (`src/`) containing obsolete descriptions has been removed, along with unused React/Tailwind dependencies and plugins from `package.json`, `vite.config.js`, and `eslint.config.js`. `package-lock.json` is kept synchronized with `package.json`.
 
----
+## Prerequisites
 
-## 💎 Features
+- **Node.js**: `^20.19.0 || >=22.12.0` (required by the installed Vite `8.2.1`)
+- **npm**: bundled with Node.js
 
-- ⚡ **Atomic O(1) Rate Limiter**: Redis Lua scripts eliminate DB locks and enforce sub-4ms edge blocking.
-- 🧠 **Isolation Forest ML Firewall**: Analyzes 4 structural payload metrics (length, injection char count, colons, brace depth) in 1.82ms.
-- 👁️ **Dual-Layer PII Privacy**: Local regex scrubs sensitive data before telemetry egress.
-- 🔒 **LLM Privacy Opt-Out**: Set `enableLLMAudit: false` for strict air-gapped regulatory compliance (HIPAA/GDPR).
-- 🔄 **DLQ & Self-Healing Mesh**: Poison payloads route to `aegis_dead_letter` after 3 retries with manual re-queue and purge controls.
-- 🔔 **Real-Time Alerting**: Instant Webhook notifications via Slack Block Kit and Discord Embeds when threats hit High/Critical.
-
----
-
-## 🛡️ Component Fail-Safe Policies
-
-| Component | Policy | Behavior & Rationale |
-| :--- | :--- | :--- |
-| **Rate Limiter** | `Fail-Open` | If Redis is unreachable, traffic continues to pass. Availability wins over rate limiting checks. |
-| **ML Engine** | `Fail-Open` | If ML scoring errors out, requests are not blocked on false negatives. Availability wins. |
-| **JWT Auth** | `Fail-Closed` | If a token cannot be verified, the request is rejected immediately. Security wins over uptime. |
-
----
-
-## 💻 Tech Stack
-
-- **Framework**: [React 19](https://react.dev/) + [Vite 8](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) + Custom Glassmorphism & Cyberpunk Grid
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Typography**: Space Grotesk, Inter, JetBrains Mono
-- **Deployment**: Vercel / Static Web Host
-
----
-
-## 🛠️ Local Development Setup
-
-### Prerequisites
-- **Node.js**: `v18.0.0+`
-- **npm** or **yarn** or **pnpm**
-
-### Installation
+## Local Development
 
 ```bash
-# Clone the repository
-git clone https://github.com/RohitSirvi898/AegisGate_Landing_Page.git
-cd AegisGate_Landing_Page
-
 # Install dependencies
 npm install
 
-# Start the Vite development server
+# Start the local Vite dev server (default: http://localhost:5173)
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser to view the application.
-
-### Build for Production
+## Build, Lint & Verification
 
 ```bash
-# Build production bundle
+# Lint JS/JSX files
+npm run lint
+
+# Build production bundle into dist/
 npm run build
 
 # Preview production build locally
 npm run preview
+
+# Run landing-page inline script & content regression checks
+node scripts/verify-landing-page.mjs
 ```
 
----
+## Author
 
-## 👤 Author & Maintainer
+**Rohit Sirvi** — [@RohitSirvi898](https://github.com/RohitSirvi898)
 
-**Rohit Sirvi**
-- GitHub: [@RohitSirvi898](https://github.com/RohitSirvi898)
-- Dashboard: [AegisGate Console](https://aegis-gate.vercel.app/#/dashboard)
+## License
 
----
-
-## 📜 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+No `LICENSE` file is currently present in this repository or in the reviewed AegisGate main repository. All rights remain reserved unless a license is explicitly added by the repository owner.
